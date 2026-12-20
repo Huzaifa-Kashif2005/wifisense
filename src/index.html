@@ -184,16 +184,14 @@
 </dialog>
 
 <dialog id="own" aria-labelledby="o-title">
-  <div class="flex items-center justify-between gap-3"><h2 id="o-title" class="text-[20px] font-medium">Use my Wi-Fi</h2><button type="button" id="o-close" class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button></div>
-  <p class="mt-2 text-[14px] leading-5 text-soft">Websites cannot read Wi-Fi, so a small program on your computer has to do it. You need a Windows laptop connected to Wi-Fi.</p>
-  <ol class="steps mt-5">
-    <li><p>Download the program and unzip it. If Windows warns that it does not know the file, that is because it is not signed. You can open every file in Notepad to read it first.</p>
-      <a id="o-get" class="btn btn-gold mt-3" href="https://wifisense-lilac.vercel.app/wifisense-laptop.zip" download>Download for Windows</a></li>
-    <li><p>Install <a class="link" href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> if you do not have it.</p></li>
-    <li><p>Double-click "run-on-my-wifi.cmd" and keep its window open. WiFiSense opens with your own signal. Then scan your rooms.</p></li>
-  </ol>
-  <p class="sub mt-5 border-t border-slate-line pt-4">Your signal stays on your computer, and network names are never read. A laptop can recognise rooms, but it cannot reliably show movement. If no signal appears, turn on Location in Windows privacy settings, which Windows requires for Wi-Fi details.</p>
-  <div class="mt-5 flex flex-wrap items-center justify-between gap-3"><p id="o-state" role="status" class="sub min-w-0 flex-1 basis-52"></p><button type="button" id="o-go" class="btn btn-line">Connect here</button></div>
+  <div class="flex items-center justify-between gap-3"><h2 id="o-title" class="text-[20px] font-medium"></h2><button type="button" id="o-close" class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <p id="o-lead" class="mt-2 text-[16px] leading-6"></p>
+  <div id="o-windows">
+    <p class="sub mt-4">If Windows shows a warning, that is because the program is new and not signed. To run it, choose More info, then Run anyway.</p>
+    <p class="sub mt-2">It reads signal strength only and nothing is uploaded. A laptop can recognise your rooms, but not reliably show movement.</p>
+    <p class="mt-5 text-[14px]"><a id="o-get" class="link" href="https://wifisense-lilac.vercel.app/WiFiSense.exe" download>Download again</a></p>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-line pt-4"><p id="o-state" role="status" class="sub min-w-0 flex-1 basis-52"></p><button type="button" id="o-go" class="btn btn-line">Connect here</button></div>
+  </div>
 </dialog>
 
 <dialog id="why" class="wide" aria-labelledby="w-title">

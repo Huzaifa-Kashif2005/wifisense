@@ -17,11 +17,13 @@ Open `wifisense.html` in a browser. It is one self-contained file and needs no n
 ## Public website
 
 https://wifisense-lilac.vercel.app shows the simulated scenarios to anyone. A website cannot read Wi-Fi by itself, so live mode there works only on a
-Windows computer that is also running `run-on-my-wifi.cmd`: open https://wifisense-lilac.vercel.app/#laptop and press Allow when the browser asks.
+Windows computer that is also running the reader: either `WiFiSense.exe`, which "Use my Wi-Fi" downloads in one click, or `run-on-my-wifi.cmd`.
+The exe opens the live page by itself and needs nothing installed. To go live on the website instead, open
+https://wifisense-lilac.vercel.app/#laptop and press Allow when the browser asks.
 The signal goes from the reader to the page on the same computer and is not uploaded. The reader accepts only the address in `tools/site.txt`.
-Room scans are kept per address, so rooms scanned on localhost must be scanned again on the website. Visitors can press "Use my Wi-Fi" to download
-the same reader for Windows. To prepare a new version, run `npm run build`, then `powershell -ExecutionPolicy Bypass -File tools/package.ps1`.
-It fills `site/` (kept out of Git) with the page and the download, ready for `npx vercel deploy --prod`.
+Room scans are kept per address, so rooms scanned on localhost must be scanned again on the website. To prepare a new version, run `npm run build`, then
+`powershell -ExecutionPolicy Bypass -File tools/package.ps1`. It builds `WiFiSense.exe` from `tools/laptop/WiFiSense.cs` with the compiler that
+comes with Windows, and fills `site/` (kept out of Git), ready for `npx vercel deploy --prod`. The exe is not signed, so Windows may warn about it.
 
 ## 3D view
 

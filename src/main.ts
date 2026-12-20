@@ -493,7 +493,11 @@ $('notice-why').onclick = $('m-why').onclick = () => open(why);
 const READER = 'ws://localhost:8099';
 $('mine').onclick = $('m-mine').onclick = () => {
   if (location.protocol === 'http:' && location.hostname === 'localhost') { modal.close(); bridge.connect(`ws://${location.host}`); return; }     // the program is already running
-  put('o-state', 'Already running the program? Connect here, and press Allow if the browser asks.'); open(own);
+  // One click downloads the program. It opens the live page by itself, so there is nothing else to set up.
+  const windows = /Windows NT/.test(navigator.userAgent); $('o-windows').hidden = !windows;
+  put('o-title', windows ? 'Open WiFiSense.exe' : 'You need a Windows laptop');
+  put('o-lead', windows ? 'It is in your downloads. Open it, and your own Wi-Fi appears in a new tab.' : 'Browsers cannot read Wi-Fi, so WiFiSense uses a small Windows program for it. Open this page on a Windows laptop to try it.');
+  put('o-state', 'Already open? You can also show your Wi-Fi on this page.'); open(own); if (windows) $('o-get').click();
 };
 $('o-go').onclick = () => { $<HTMLInputElement>('m-url').value = READER; bridge.connect(READER); };
 $('o-close').onclick = () => own.close(); own.onclick = e => { if (e.target === own) own.close(); };
@@ -524,7 +528,7 @@ function paintBridge(): void {
   $('m-off').hidden = !live; put('m-go', live ? 'Reconnect' : 'Connect');
   put('csi-title', weak() ? 'Signal strength' : `CSI, ${SUBCARRIERS} subcarriers`); $('trace').hidden = $('links').hidden = weak(); $('sense').hidden = !weak();
   $('connect').lastChild!.textContent = live ? 'Sensor' : 'Connect Sensor'; $('mine').hidden = live; paintNotice();
-  if (own.open && live) { if (s === 'live') own.close(); else put('o-state', s === 'retrying' ? 'The program is not answering. Check that its window is open, and press Allow if the browser asks.' : 'Looking for the program on this computer.'); }
+  if (own.open && live) { if (s === 'live') own.close(); else put('o-state', s === 'retrying' ? 'WiFiSense.exe is not answering. Check that its window is open, and press Allow if the browser asks.' : 'Looking for WiFiSense.exe on this computer.'); }
 }
 
 /* ---------- panels ---------- */
