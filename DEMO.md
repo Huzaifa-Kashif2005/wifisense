@@ -48,7 +48,7 @@ If the live part does not start, skip it, play the video and carry on.
 
 - **Is the fall detection real?** "The detection logic runs on a simulated signal. Live falls need ESP32 sensors. The dashboard accepts their data format, tested so far with a stand-in sensor."
 - **Does live movement work?** "Not on a laptop. I ran a test where I stood still and walked in turns, and it was no better than guessing, so the app turns movement off instead of showing false alarms."
-- **Why is the laptop mode limited?** "A laptop gives one signal strength number every few seconds. An ESP32 gives dozens of channels many times a second."
+- **Why is the laptop mode limited?** "A laptop gives one signal strength number every few seconds. An ESP32 gives dozens of channels many times a second." Press "See why" in the bar at the top, or in Connect Sensor, to show the comparison.
 - **Is that my real floorplan?** "The rooms and which ones are alike come from real Wi-Fi scans. Sizes, walls and furniture are estimates from the room names."
 - **How accurate is the room recognition?** "I checked it at home with two rooms and it named the right one. Replaying real recordings as five pretend rooms, it was right 74 to 100% of the time when rooms differed clearly, and less when they were alike."
 - **What is next?** "Test with real ESP32 sensors and measure accuracy in real homes."

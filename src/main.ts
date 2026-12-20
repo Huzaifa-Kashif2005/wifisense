@@ -15,6 +15,7 @@ import { RoomFinder } from './rooms';
 import { HouseBuilder } from './builder';
 import { Tuner, Tuned } from './tune';
 import { Crowd } from './crowd';
+import { espTrace, laptopTrace, TRACE_BOX } from './why';
 import { House3D } from './house3d';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -484,8 +485,24 @@ addEventListener('keydown', e => {
 
 /* ---------- connect dialog ---------- */
 
-const modal = $<HTMLDialogElement>('modal');
-$('connect').onclick = () => { paintBridge(); modal.showModal(); if (!calm.matches) animate(modal, { opacity: [0, 1], transform: ['scale(.98)', 'scale(1)'] }, { duration: 0.16 }); };
+const modal = $<HTMLDialogElement>('modal'), why = $<HTMLDialogElement>('why');
+function open(d: HTMLDialogElement): void { modal.close(); why.close(); d.showModal(); if (!calm.matches) animate(d, { opacity: [0, 1], transform: ['scale(.98)', 'scale(1)'] }, { duration: 0.16, ease: [0.22, 1, 0.36, 1] }); }
+$('connect').onclick = $('w-connect').onclick = () => { paintBridge(); open(modal); };
+$('notice-why').onclick = $('m-why').onclick = () => open(why);
+$('w-close').onclick = () => why.close(); why.onclick = e => { if (e.target === why) why.close(); };
+for (const [id, art] of [['w-laptop', laptopTrace()], ['w-esp', espTrace()]] as const) { $(id).setAttribute('viewBox', TRACE_BOX); $(id).innerHTML = art; }
+
+/** Says that an ESP32 is more accurate, once for the simulation and once for the laptop's own Wi-Fi. Each stays closed after the user closes it. */
+type About = 'replay' | 'laptop';
+const aboutKey = (a: About): string => `wifisense.notice.${a}`, closed = new Set<About>();
+for (const a of ['replay', 'laptop'] as const) try { if (localStorage.getItem(aboutKey(a))) closed.add(a); } catch { /* storage unavailable: show it */ }
+const about = (): About | null => weak() ? 'laptop' : live ? null : 'replay';
+function paintNotice(): void {
+  const a = about(); $('notice').hidden = a === null || closed.has(a); if (a === null) return;
+  $('notice-text').innerHTML = a === 'laptop' ? "<strong>An ESP32 sensor is more accurate than this laptop's Wi-Fi.</strong> It reads the signal many times a second. A laptop gives one number every few seconds."
+    : '<strong>You are watching a simulation.</strong> For live sensing, an ESP32 sensor is more accurate than a laptop.';
+}
+$('notice-close').onclick = () => { const a = about(); if (a) { closed.add(a); try { localStorage.setItem(aboutKey(a), '1'); } catch { /* not saved */ } } paintNotice(); $('connect').focus(); };
 $('m-close').onclick = () => modal.close();
 $('m-off').onclick = () => { bridge.close(); modal.close(); };
 $('m-form').onsubmit = e => { e.preventDefault(); bridge.connect($<HTMLInputElement>('m-url').value); };
@@ -498,7 +515,7 @@ function paintBridge(): void {
   put('m-state', bridge.detail || 'Not connected. The app is playing simulated recordings.');
   $('m-off').hidden = !live; put('m-go', live ? 'Reconnect' : 'Connect');
   put('csi-title', weak() ? 'Signal strength' : `CSI, ${SUBCARRIERS} subcarriers`); $('trace').hidden = $('links').hidden = weak(); $('sense').hidden = !weak();
-  $('connect').lastChild!.textContent = live ? 'Sensor' : 'Connect Sensor';
+  $('connect').lastChild!.textContent = live ? 'Sensor' : 'Connect Sensor'; paintNotice();
 }
 
 /* ---------- panels ---------- */
@@ -562,7 +579,7 @@ function paintPanels(): void {
   put('status', playing ? line : `Paused. ${line}`);
 
   const still = engine.phase === 'Checking stillness';
-  put('f-phase', live ? (alert ? 'Fall detected' : 'Sensor decides') : engine.phase); $('f-phase').style.color = alert ? 'var(--color-crimson)' : '';
+  put('f-phase', live ? (alert ? 'Fall detected' : 'Sensor decides') : engine.phase); $('f-phase').style.color = alert ? 'var(--color-crimson)' : ''; $('b-rate').dataset.on = String(here?.status === 'Breathing Detected' && !weak());
   $('f-bar').style.transform = `scaleX(${live ? 0 : clamp(engine.velocity / GAUGE_MAX, 0, 1)})`;
   put('f-speed', live ? 'Falls come from the sensor\'s fallFlag' : `Dropping ${engine.velocity.toFixed(2)} m/s`);
   put('f-still', live ? '' : still ? `Still ${engine.still.toFixed(1)} of ${STILL_NEEDED} s` : `Limit ${DROP_THRESHOLD} m/s`);

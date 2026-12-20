@@ -12,7 +12,7 @@
 <body class="bg-obsidian text-white font-sans antialiased lg:h-dvh lg:overflow-hidden flex flex-col">
 
 <header class="relative z-30 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-line px-4 py-2 lg:px-5">
-  <h1 class="wordmark text-[22px] leading-none">WiFiSense</h1>
+  <h1 class="wordmark text-[20px] leading-none">WiFiSense</h1>
   <div id="scenarios" role="group" aria-label="Scenario" class="order-last flex w-full gap-1 overflow-x-auto xl:order-none xl:w-auto xl:flex-1 xl:justify-center"></div>
   <div class="ml-auto flex items-center gap-2">
     <span id="badge" class="badge" role="status"><i></i><span>SIMULATED REPLAY</span></span>
@@ -20,6 +20,12 @@
     <button id="connect" class="btn btn-line"><i data-lucide="cable"></i>Connect Sensor</button>
   </div>
 </header>
+
+<aside id="notice" hidden aria-label="About the sensor" class="notice relative z-20 flex-none">
+  <i data-lucide="cpu"></i>
+  <p><span id="notice-text"></span> <button id="notice-why" class="link">See why</button></p>
+  <button id="notice-close" class="icon-btn" aria-label="Close this notice" title="Close"><i data-lucide="x"></i></button>
+</aside>
 
 <main class="relative lg:min-h-0 lg:flex-1">
   <div id="stage" class="relative h-[62vh] lg:absolute lg:inset-0 lg:h-auto">
@@ -29,7 +35,7 @@
 
     <div id="topline" class="pointer-events-none absolute inset-x-0 top-3 z-10 flex flex-col items-center gap-2 px-3">
       <p id="status" aria-live="polite" class="status"></p>
-      <div id="dragbar" hidden class="glass pointer-events-auto flex items-center gap-2 py-1.5 pr-1.5 pl-4">
+      <div id="dragbar" hidden class="glass pointer-events-auto flex items-center gap-2 p-1 pl-4">
         <span class="text-[14px] text-mute">Drag the person</span>
         <button id="pose" class="btn">Sit down</button>
         <button id="trip" class="btn btn-line">Trigger fall</button>
@@ -38,7 +44,7 @@
 
     <section id="alert" hidden role="alert" class="alert absolute top-3 left-1/2 z-30 w-[min(720px,calc(100%-24px))] -translate-x-1/2">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="wordmark text-[26px] leading-none text-crimson">FALL DETECTED</h2>
+        <h2 class="wordmark text-[24px] leading-none text-crimson">FALL DETECTED</h2>
         <button id="safe" class="btn btn-safe">Dismiss / Confirm Safe</button>
       </div>
       <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
@@ -67,7 +73,7 @@
       <button class="tool" data-back>Cancel</button>
     </div>
     <div id="bar-scan" hidden role="status" class="glass bar">
-      <span id="scan-text" class="px-3 text-[15px] font-semibold"></span>
+      <span id="scan-text" class="px-3 text-[14px] font-medium"></span>
       <button class="tool" data-back>Cancel</button>
     </div>
     <div id="bar-pick" hidden role="group" aria-labelledby="pick-text" class="glass bar">
@@ -81,7 +87,7 @@
     </div>
 
     <div id="tunebar" hidden role="status" class="glass flex max-w-full items-center justify-center gap-4 px-4 py-3">
-      <div><p id="tune-text" class="text-[22px] leading-tight font-semibold"></p><p id="tune-round" class="sub mt-1 max-w-[560px]"></p></div>
+      <div><p id="tune-text" class="text-[20px] leading-7 font-medium"></p><p id="tune-round" class="sub mt-1 max-w-[560px]"></p></div>
       <button id="tune-stop" class="btn btn-line">Cancel</button>
     </div>
 
@@ -91,7 +97,7 @@
       <button class="tool" data-tool="door" title="Click a wall to add a door (D)"><i data-lucide="door-open"></i>Door</button>
       <button class="tool" data-tool="sensor" title="Click to place a sensor (S)"><i data-lucide="cpu"></i>Sensor</button>
       <button class="tool" data-tool="erase" title="Click a wall, door or sensor to remove it (E)"><i data-lucide="eraser"></i>Erase</button>
-      <span class="mx-1 h-6 w-px flex-none bg-edge"></span>
+      <span class="mx-2 h-6 w-px flex-none bg-edge"></span>
       <button id="undo" class="tool" title="Undo (Ctrl+Z)"><i data-lucide="undo-2"></i>Undo</button>
       <button id="clear" class="tool" title="Remove every wall and door">Clear walls</button>
       <button id="automap" hidden class="tool" title="Build the house by scanning each room with this laptop">Build from Wi-Fi</button>
@@ -107,14 +113,14 @@
 
   <section id="hud" class="glass panel lg:absolute lg:top-3 lg:left-3 lg:z-20 lg:w-[272px] 2xl:w-[304px]" aria-label="Telemetry">
     <div class="flex items-center gap-2">
-      <button id="play" class="icon-btn icon-gold" aria-label="Pause" title="Pause or play (Space)"><i data-lucide="pause" class="on"></i><i data-lucide="play" class="off"></i></button>
+      <button id="play" class="icon-btn icon-raised" aria-label="Pause" title="Pause or play (Space)"><i data-lucide="pause" class="on"></i><i data-lucide="play" class="off"></i></button>
       <div id="speeds" role="group" aria-label="Speed" class="seg flex-1"></div>
       <button id="fold" class="icon-btn" aria-expanded="true" aria-controls="hud-body" aria-label="Collapse telemetry"><i data-lucide="chevron-up"></i></button>
     </div>
     <div id="hud-body" class="overflow-hidden">
       <div class="row">
         <h3>Privacy</h3>
-        <p class="flex items-center gap-2 text-[14px] text-gold"><i data-lucide="shield-check" class="size-4 flex-none"></i>Zero Cameras • RF Signal Only</p>
+        <p class="flex items-center gap-2 text-[14px]"><i data-lucide="shield-check" class="flex-none text-gold"></i>Zero Cameras • RF Signal Only</p>
       </div>
       <div class="row">
         <div class="pair"><h3>Fall detection</h3><span id="f-phase" class="val"></span></div>
@@ -135,7 +141,7 @@
   </section>
 
   <section class="glass panel lg:absolute lg:top-3 lg:right-3 lg:z-20 lg:max-h-[calc(100%-24px)] lg:w-[272px] lg:overflow-y-auto 2xl:w-[304px]" aria-label="Room occupancy and mobility">
-    <h2 class="text-[15px] font-semibold">Room occupancy</h2>
+    <h2 class="text-[14px] font-medium">Room occupancy</h2>
     <div id="rooms"></div>
   </section>
 </main>
@@ -143,11 +149,11 @@
 <footer class="relative z-10 flex flex-col border-t border-slate-line lg:h-[clamp(150px,23vh,270px)] lg:flex-row">
   <div class="flex flex-none flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:w-[232px] lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-between lg:border-r lg:border-slate-line lg:px-5 lg:[@media(height<800px)]:gap-y-1 lg:[@media(height<800px)]:py-2">
     <div>
-      <h2 class="text-[15px] font-semibold" id="csi-title">CSI, 48 subcarriers</h2>
+      <h2 class="text-[14px] font-medium" id="csi-title">CSI, 48 subcarriers</h2>
       <p id="csi-note" class="sub"></p>
     </div>
     <div id="trace" role="group" aria-label="Trace" class="seg"><button data-trace="amplitude">Amplitude</button><button data-trace="phase">Phase</button></div>
-    <div id="sense" hidden><div class="mb-1.5 flex items-center justify-between gap-3"><p id="sense-label" class="sub whitespace-nowrap">Sensitivity</p><button id="tune" class="whitespace-nowrap text-[13px] font-semibold text-gold underline underline-offset-4">Test movement</button></div><div role="group" aria-label="Sensitivity" class="seg"><button data-sense="low">Low</button><button data-sense="medium">Medium</button><button data-sense="high">High</button></div></div>
+    <div id="sense" hidden><div class="mb-2 flex items-center justify-between gap-3"><p id="sense-label" class="sub whitespace-nowrap">Sensitivity</p><button id="tune" class="link text-[13px]">Test movement</button></div><div role="group" aria-label="Sensitivity" class="seg"><button data-sense="low">Low</button><button data-sense="medium">Medium</button><button data-sense="high">High</button></div></div>
     <div id="links" role="group" aria-label="Link shown" class="seg"></div>
   </div>
   <canvas id="csi" class="block h-[200px] w-full min-w-0 lg:h-full lg:flex-1" role="img" aria-label="Live waveform of 48 Wi-Fi subcarriers"></canvas>
@@ -155,21 +161,46 @@
 
 <dialog id="modal" aria-labelledby="m-title">
   <form id="m-form">
-    <div class="pair"><h2 id="m-title" class="text-[20px] font-semibold">Connect a sensor</h2><button type="button" id="m-close" class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button></div>
-    <label for="m-url" class="mt-4 block text-[14px] text-mute">WebSocket address</label>
-    <input id="m-url" class="field mt-1.5" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="ws://localhost:8099">
-    <p id="m-state" role="status" class="mt-2 min-h-[42px] text-[14px] text-mute"></p>
-    <p class="text-[14px] text-mute">Send one JSON message per CSI frame:</p>
-    <pre class="mt-1.5 overflow-x-auto rounded-md border border-edge bg-obsidian p-3 text-[13px] leading-relaxed">{ "timestamp": 1734600000000, "rssi": -52,
+    <div class="flex items-center justify-between gap-3"><h2 id="m-title" class="text-[20px] font-medium">Connect a sensor</h2><button type="button" id="m-close" class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <p class="mt-2 text-[14px] leading-5 text-soft">An ESP32 board gives the most accurate live results. <button type="button" id="m-why" class="link">See why</button></p>
+    <label for="m-url" class="mt-5 block text-[14px]">Sensor address</label>
+    <input id="m-url" class="field mt-2" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="m-state" value="ws://localhost:8099">
+    <p id="m-state" role="status" class="sub mt-2 min-h-10"></p>
+    <p class="sub mt-3 border-t border-slate-line pt-4">No ESP32? On Windows, run "run-on-my-wifi.cmd" from the project folder, then press Connect. It uses the laptop's own signal, which can recognise rooms but not reliably show movement.</p>
+    <details class="mt-3">
+      <summary>Message format for ESP32 firmware</summary>
+      <p class="sub mt-2">Your firmware sends one JSON message per reading:</p>
+      <pre class="mt-2 overflow-x-auto rounded-lg border border-edge bg-obsidian p-3 text-[13px] leading-5">{ "timestamp": 1734600000000, "rssi": -52,
   "subcarriers": [18.2, 19.1, 17.6],
   "motionScore": 0.42, "fallFlag": false }</pre>
-    <p class="sub mt-2">No sensor? On Windows, run "run-on-my-wifi.cmd" from the project folder, then press Connect to use this laptop's own signal strength.</p>
-    <p class="sub mt-2">Add "node": 2 to report for Sensor 2. Without it, frames belong to Sensor 1.</p>
-    <div class="mt-5 flex justify-end gap-2">
+      <p class="sub mt-2">Add "node": 2 to report for Sensor 2. Without it, readings belong to Sensor 1.</p>
+    </details>
+    <div class="mt-6 flex justify-end gap-2">
       <button type="button" id="m-off" class="btn btn-line">Back to replay</button>
       <button type="submit" id="m-go" class="btn btn-gold">Connect</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="why" class="wide" aria-labelledby="w-title">
+  <div class="flex items-center justify-between gap-3"><h2 id="w-title" class="text-[20px] font-medium">Why an ESP32 is more accurate</h2><button type="button" id="w-close" class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <p class="mt-2 max-w-[60ch] text-[14px] leading-5 text-soft">An ESP32 is a small, low-cost Wi-Fi board. It shows the fine detail of the signal, and a moving person changes that detail many times a second. A laptop hides it and gives only one overall number.</p>
+  <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <figure><svg id="w-laptop" class="trace" preserveAspectRatio="none" role="img" aria-label="Laptop: three readings in eight seconds, almost flat"></svg><figcaption class="sub mt-2"><span class="text-white">Laptop.</span> The person passes between readings</figcaption></figure>
+    <figure><svg id="w-esp" class="trace" preserveAspectRatio="none" role="img" aria-label="ESP32: many channels that ripple while the person passes"></svg><figcaption class="sub mt-2"><span class="text-white">ESP32.</span> Movement shows as ripples</figcaption></figure>
+  </div>
+  <p class="sub mt-1">Drawn example: the same 8 seconds of someone walking past</p>
+  <table class="compare mt-5">
+    <thead><tr><td></td><th scope="col">Laptop Wi-Fi</th><th scope="col">ESP32 sensor</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Reads</th><td>One signal strength</td><td>About 50 separate channels</td></tr>
+      <tr><th scope="row">How often</th><td>Every 2 to 4 seconds</td><td>As often as 100 times a second</td></tr>
+      <tr><th scope="row">Movement</th><td>Often missed, with false alarms</td><td>Can be picked up as it happens</td></tr>
+      <tr><th scope="row">Falls, breathing</th><td>Cannot be seen</td><td>Possible, after careful setup and testing</td></tr>
+    </tbody>
+  </table>
+  <p class="sub mt-4">No sensor is right every time. WiFiSense accepts ESP32 data but has not been tested with a real board yet.</p>
+  <div class="mt-6 flex justify-end"><button type="button" id="w-connect" class="btn btn-gold">Connect a sensor</button></div>
 </dialog>
 
 <!--SCRIPT-->

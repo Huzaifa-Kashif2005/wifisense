@@ -339,18 +339,19 @@ export class House3D {
     s.house.rooms.map((r, i) => ({ r, st: s.rooms[i] })).sort((a, b) => Number(b.r.name === s.alert?.room) - Number(a.r.name === s.alert?.room)).forEach(({ r, st }) => {
       if (!st) return;
       const here = st.status !== 'Vacant' && st.status !== 'Not covered' && st.status !== 'No Movement' && st.status !== 'Laptop Here', fallen = s.alert?.room === r.name, state = fallen ? 'Fall detected' : st.status;
-      const at = fallen && s.alert ? spot(s.alert.at.x, 0, s.alert.at.y + (s.house.rooms[s.house.roomAt({ x: s.alert.at.x, y: s.alert.at.y + 1.3 })]?.name === r.name || s.house.rooms[s.house.roomAt({ x: s.alert.at.x, y: s.alert.at.y - 1.3 })]?.name !== r.name ? 1.3 : -1.3)) : spot(r.at.x, 0, r.at.y);      // keep clear of the alert ring
-      const dy = clear(at.x, at.y + px * 0.55, Math.max(width(r.name, px, 620), width(state, sub, 500)), tall, [0, tall * 0.5, -tall * 0.5, tall, -tall]); if (dy === null) return;
-      const half = Math.max(width(r.name, px, 620), width(state, sub, 500)) / 2;       // step back when the person is behind the name
-      c.globalAlpha = head && feet && !fallen && Math.abs(head.x - at.x) < half && feet.y > at.y + dy - px && head.y < at.y + dy + px * 2 ? 0.28 : 1;
-      write(r.name, at.x, at.y + dy, px, 620, '#FFFFFF'); write(state, at.x, at.y + dy + px * 1.15, sub, 500, fallen ? CRIMSON : here ? GOLD : '#A3A3AE'); c.globalAlpha = 1;
+      const spotted = fallen && s.alert ? spot(s.alert.at.x, 0, s.alert.at.y + (s.house.rooms[s.house.roomAt({ x: s.alert.at.x, y: s.alert.at.y + 1.3 })]?.name === r.name || s.house.rooms[s.house.roomAt({ x: s.alert.at.x, y: s.alert.at.y - 1.3 })]?.name !== r.name ? 1.3 : -1.3)) : spot(r.at.x, 0, r.at.y);      // keep clear of the alert ring
+      const wide = Math.max(width(r.name, px, 600), width(state, sub, 500)) / 2, below = feet ? feet.y + px * 0.9 : 0;
+      const under = head && feet && !fallen && Math.abs(head.x - spotted.x) < wide + px && below > spotted.y && head.y < spotted.y + px * 2;       // sit under the person's feet rather than behind them
+      const at = under ? { x: spotted.x, y: below } : spotted;
+      const dy = clear(at.x, at.y + px * 0.55, Math.max(width(r.name, px, 600), width(state, sub, 500)), tall, [0, tall * 0.5, -tall * 0.5, tall, -tall]); if (dy === null) return;
+      write(r.name, at.x, at.y + dy, px, 600, '#FFFFFF'); write(state, at.x, at.y + dy + px * 1.15, sub, 500, fallen ? CRIMSON : here ? GOLD : '#A3A3AE');
     });
     if (scale > 34) {                                                   // small screens keep the devices and drop their names
       const device = (txt: string, x: number, top: number, z: number, weight: number, color: string): void => {
         const a = spot(x, top, z), dy = clear(a.x, a.y, width(txt, small, weight), small * 1.3, [-small - 3, small + 9]); if (dy !== null) write(txt, a.x, a.y + dy, small, weight, color);
       };
       device('Router', tx.x, ROUTER_H + 0.3, tx.y, 600, GOLD);
-      rx.forEach((r, i) => { if (!s.laptop || i === 0) device(s.laptop ? 'Laptop' : `Sensor ${i + 1}`, r.x, s.laptop ? LAPTOP_H + 0.38 : SENSOR_H, r.y, 560, i === s.link ? GOLD : '#E6E6EC'); });
+      rx.forEach((r, i) => { if (!s.laptop || i === 0) device(s.laptop ? 'Laptop' : `Sensor ${i + 1}`, r.x, s.laptop ? LAPTOP_H + 0.38 : SENSOR_H, r.y, 500, i === s.link ? GOLD : '#E6E6EC'); });
     }
     if (s.draft && dist(s.draft.a, s.draft.b) > 0.2) { const p = lerp(s.draft.a, s.draft.b, 0.5), a = spot(p.x, WALL_H, p.y); write(`${dist(s.draft.a, s.draft.b).toFixed(1)} m`, a.x, a.y - 14, 14, 600, '#FFFFFF'); }
   }
