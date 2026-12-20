@@ -62,6 +62,7 @@
   .scenario:hover { color: #fff; background: var(--color-slate-line); }
   .scenario[aria-pressed="true"] { background: var(--color-gold); color: var(--color-obsidian); font-weight: 600; }
 
+  @media (80rem <= width < 88rem) { #connect svg { display: none; } #connect, #mine { padding-inline: 12px; } }
   @media (64rem <= width < 88rem) { .scenario { font-size: 13px; padding-inline: 8px; } }
   #scenarios, #tools { scrollbar-width: none; }
   .panel { scrollbar-width: thin; scrollbar-color: #4A4A55 transparent; }
@@ -127,6 +128,10 @@
   .notice .icon-btn { border-color: transparent; margin-left: auto; }
 
   @media (height < 800px) and (width >= 64rem) { .notice { min-height: 36px; padding-block: 0; } .notice .icon-btn { width: 36px; height: 36px; } }
+
+  .steps { counter-reset: step; display: grid; gap: 16px; font-size: 14px; line-height: 20px; }
+  .steps li { counter-increment: step; position: relative; padding-left: 32px; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; width: 20px; height: 20px; border: 1px solid #6A6A76; border-radius: 50%; font-size: 12px; line-height: 18px; text-align: center; }
 
   .compare { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
   .compare th, .compare td { width: 37%; padding: 8px 12px 8px 0; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--color-slate-line); }

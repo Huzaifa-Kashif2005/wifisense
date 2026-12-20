@@ -485,10 +485,18 @@ addEventListener('keydown', e => {
 
 /* ---------- connect dialog ---------- */
 
-const modal = $<HTMLDialogElement>('modal'), why = $<HTMLDialogElement>('why');
-function open(d: HTMLDialogElement): void { modal.close(); why.close(); d.showModal(); if (!calm.matches) animate(d, { opacity: [0, 1], transform: ['scale(.98)', 'scale(1)'] }, { duration: 0.16, ease: [0.22, 1, 0.36, 1] }); }
+const modal = $<HTMLDialogElement>('modal'), why = $<HTMLDialogElement>('why'), own = $<HTMLDialogElement>('own');
+function open(d: HTMLDialogElement): void { modal.close(); why.close(); own.close(); d.showModal(); if (!calm.matches) animate(d, { opacity: [0, 1], transform: ['scale(.98)', 'scale(1)'] }, { duration: 0.16, ease: [0.22, 1, 0.36, 1] }); }
 $('connect').onclick = $('w-connect').onclick = () => { paintBridge(); open(modal); };
 $('notice-why').onclick = $('m-why').onclick = () => open(why);
+/** The laptop reader listens here. The page it serves connects to itself; the public website reaches the same reader on the visitor's computer. */
+const READER = 'ws://localhost:8099';
+$('mine').onclick = $('m-mine').onclick = () => {
+  if (location.protocol === 'http:' && location.hostname === 'localhost') { modal.close(); bridge.connect(`ws://${location.host}`); return; }     // the program is already running
+  put('o-state', 'Already running the program? Connect here, and press Allow if the browser asks.'); open(own);
+};
+$('o-go').onclick = () => { $<HTMLInputElement>('m-url').value = READER; bridge.connect(READER); };
+$('o-close').onclick = () => own.close(); own.onclick = e => { if (e.target === own) own.close(); };
 $('w-close').onclick = () => why.close(); why.onclick = e => { if (e.target === why) why.close(); };
 for (const [id, art] of [['w-laptop', laptopTrace()], ['w-esp', espTrace()]] as const) { $(id).setAttribute('viewBox', TRACE_BOX); $(id).innerHTML = art; }
 
@@ -515,7 +523,8 @@ function paintBridge(): void {
   put('m-state', bridge.detail || 'Not connected. The app is playing simulated recordings.');
   $('m-off').hidden = !live; put('m-go', live ? 'Reconnect' : 'Connect');
   put('csi-title', weak() ? 'Signal strength' : `CSI, ${SUBCARRIERS} subcarriers`); $('trace').hidden = $('links').hidden = weak(); $('sense').hidden = !weak();
-  $('connect').lastChild!.textContent = live ? 'Sensor' : 'Connect Sensor'; paintNotice();
+  $('connect').lastChild!.textContent = live ? 'Sensor' : 'Connect Sensor'; $('mine').hidden = live; paintNotice();
+  if (own.open && live) { if (s === 'live') own.close(); else put('o-state', s === 'retrying' ? 'The program is not answering. Check that its window is open, and press Allow if the browser asks.' : 'Looking for the program on this computer.'); }
 }
 
 /* ---------- panels ---------- */
@@ -654,7 +663,7 @@ void document.fonts?.ready.then(fit);
 for (let i = 0; i < HISTORY; i++) step();     // start with a full waveform on screen
 paintPanels();
 // Opened by the laptop Wi-Fi launcher: connect straight to the server that sent this page. The public website reaches the same reader on this computer.
-if (location.hash === '#laptop') { if (location.protocol === 'http:') bridge.connect(`ws://${location.host}`); else if (location.protocol === 'https:') bridge.connect('ws://localhost:8099'); }
+if (location.hash === '#laptop') { if (location.protocol === 'http:') bridge.connect(`ws://${location.host}`); else if (location.protocol === 'https:') bridge.connect(READER); }
 requestAnimationFrame(tick);
 
 /** Rehearsal and test handle: jump ahead by a number of simulated seconds. */
