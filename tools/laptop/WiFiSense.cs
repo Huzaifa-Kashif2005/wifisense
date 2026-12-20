@@ -34,10 +34,13 @@ static class Program {
     SetProcessDPIAware(); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
     string url = "http://localhost:" + port + "/#laptop";
     var server = new Server(port);
-    try { server.Start(); }
-    catch (SocketException) {
-      if (AlreadyRunning(port)) { Open(url); return; }
-      MessageBox.Show("Another program is using the connection WiFiSense needs (port " + port + "). Close it and try again.", "WiFiSense"); return;
+    for (int tries = 1; ; tries++) {
+      try { server.Start(); break; }
+      catch (SocketException) {
+        if (AlreadyRunning(port)) { Open(url); return; }
+        if (tries < 8) { Thread.Sleep(500); continue; }            // a copy that was just closed may still be letting go
+        MessageBox.Show("Another program is using the connection WiFiSense needs (port " + port + "). Close it and try again.", "WiFiSense"); return;
+      }
     }
     var reader = new Reader(server); reader.Start();
     if (!quiet) Open(url);
@@ -213,7 +216,7 @@ class Server {
   readonly int port; readonly TcpListener listener; readonly HashSet<string> allowed; readonly byte[] page; readonly List<Socket> clients = new List<Socket>();
   public static long Now() { return (DateTime.UtcNow.Ticks - 621355968000000000L) / 10000; }
   public Server(int p) {
-    port = p; listener = new TcpListener(IPAddress.Loopback, port); listener.ExclusiveAddressUse = true;
+    port = p; listener = new TcpListener(IPAddress.Loopback, port);
     allowed = new HashSet<string> { "http://localhost:" + port, "http://127.0.0.1:" + port, Program.Site };            // other websites cannot read the signal
     using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("page.gz")) using (var m = new MemoryStream()) { s.CopyTo(m); page = m.ToArray(); }
   }
